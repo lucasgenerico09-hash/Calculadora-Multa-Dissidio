@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misielle - Calculadora de Rescisão</title>
+    <style>
+        :root {
+            /* Paleta sofisticada Azul Bebê e Branco */
+            --primary-color: #0A2540; /* Azul marinho para contrastar os textos */
+            --secondary-color: #0284c7; /* Azul bonito e corporativo para botões */
+            --accent-color: #e0f2fe; /* Azul bebê muito claro */
+            --text-color: #334155;
+            --border-color: #cbd5e1;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            /* Fundo branco e azul bebê sofisticado com gradientes radiais suaves */
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, #e0f2fe 0px, transparent 50%),
+                radial-gradient(at 100% 0%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 100% 100%, #bae6fd 0px, transparent 50%),
+                radial-gradient(at 0% 100%, #f0f9ff 0px, transparent 50%);
+            background-size: cover;
+            background-attachment: fixed;
+            
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            /* Cartão flutuante limpo e elegante */
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            max-width: 750px;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(2, 132, 199, 0.08), 0 1px 3px rgba(0,0,0,0.05);
+            padding: 45px;
+            height: fit-content;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+            border-bottom: 1px solid var(--accent-color);
+            padding-bottom: 25px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 26px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .header h2 {
+            color: var(--secondary-color);
+            margin: 10px 0 0 0;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--primary-color);
+        }
+
+        input[type="text"], input[type="date"], input[type="number"], select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            color: var(--text-color);
+            background-color: var(--white);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02) inset;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
+        }
+
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background-color: var(--white);
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02) inset;
+        }
+
+        .radio-group input[type="radio"] {
+            width: auto;
+            transform: scale(1.2);
+            cursor: pointer;
+            accent-color: var(--secondary-color);
+        }
+
+        .radio-group label {
+            margin: 0;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .botoes-acao {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            width: 100%;
+            color: var(--white);
+            border: none;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-consultar {
+            background-color: var(--secondary-color);
+            grid-column: 1 / -1;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+        }
+
+        .btn-consultar:hover { 
+            background-color: #0369a1; 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);
+        }
+
+        .btn-imprimir {
+            background-color: var(--primary-color);
+            display: none;
+            grid-column: 1 / -1;
+            box-shadow: 0 4px 14px rgba(10, 37, 64, 0.3);
+        }
+
+        .btn-imprimir:hover { 
+            background-color: #06182a; 
+            transform: translateY(-2px);
+        }
+
+        /* Estilização do Termo na Tela */
+        #termo-resultado {
+            display: none;
+            margin-top: 35px;
+            padding: 30px;
+            background-color: var(--white);
+            border: 1px solid var(--accent-color);
+            border-left: 5px solid var(--secondary-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .termo-header, .termo-footer { display: none; }
+
+        .termo-secao { margin-bottom: 20px; }
+
+        .termo-secao h3 {
+            font-size: 16px;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--accent-color);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        .termo-linha {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .texto-parecer {
+            font-size: 16px;
+            line-height: 1.6;
+            font-weight: 500;
+            color: var(--primary-color);
+            background-color: var(--accent-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: justify;
+        }
+
+        /* ESTILOS EXCLUSIVOS PARA O PDF (IMPRESSÃO) */
+        @media print {
+            body {
+                background: none;
+                background-color: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                max-width: 100%;
+            }
+            
+            /* Esconde o formulário e botões */
+            .header, .form-group, .grid-2, .botoes-acao, .btn-imprimir, .btn-consultar {
+                display: none !important;
+            }
+
+            /* Mostra o termo em formato de relatório A4 */
+            #termo-resultado {
+                display: block;
+                border: none;
+                padding: 0;
+                margin: 0;
+                box-shadow: none;
+            }
+
+            .termo-header {
+                display: block;
+                text-align: center;
+                margin-bottom: 40px;
+            }
+
+            .termo-header h1 {
+                font-size: 24px;
+                color: #000;
+                margin: 0 0 5px 0;
+            }
+
+            .termo-header h2 {
+                font-size: 18px;
+                color: #333;
+                margin: 0;
+                font-weight: normal;
+            }
+
+            .termo-header hr {
+                border: 1px solid #000;
+                margin-top: 15px;
+            }
+
+            .termo-secao h3 {
+                color: #000;
+                border-bottom: 1px solid #000;
+                font-size: 18px;
+                margin-top: 25px;
+            }
+
+            .termo-linha {
+                font-size: 15px;
+                color: #000;
+            }
+            
+            .termo-linha strong { color: #000; }
+
+            .texto-parecer {
+                background-color: transparent;
+                border: 1px solid #000;
+                color: #000;
+                font-weight: bold;
+            }
+
+            .termo-footer {
+                display: block;
+                margin-top: 80px;
+                text-align: center;
+                font-size: 14px;
+            }
+
+            .termo-footer p { margin: 5px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Cabeçalho Tela -->
+        <div class="header">
+            <h1>Misielle Assessoria Contábil</h1>
+            <h2>Cálculo de Projeção e Multa de Rescisão</h2>
+        </div>
+
+        <!-- Formulário -->
+        <div class="form-group">
+            <label for="nome">Nome do Colaborador</label>
+            <input type="text" id="nome" placeholder="Digite o nome completo" required>
+        </div>
+
+        <div class="form-group">
+            <label>Sindicato</label>
+            <div class="radio-group">
+                <input type="radio" id="sind_secsp" name="sindicato" value="SECSP - Mercados Capital SP" checked>
+                <label for="sind_secsp">SECSP - Mercados Capital SP</label>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="admissao">Data de Admissão</label>
+                <input type="date" id="admissao" required>
+            </div>
+            <div class="form-group">
+                <label for="rescisao">Desligamento (inclusive experiência)</label>
+                <input type="date" id="rescisao" required>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="salario">Salário Base (R$)</label>
+                <input type="number" id="salario" step="0.01" placeholder="Ex: 2500.00" required>
+            </div>
+            <div class="form-group">
+                <label for="motivo">Motivo da Rescisão</label>
+                <select id="motivo" required>
+                    <option value="" disabled selected>Selecione o motivo...</option>
+                    <option value="sem_justa">Demissão sem Justa Causa</option>
+                    <option value="com_justa">Demissão com Justa Causa</option>
+                    <option value="pedido">Pedido de demissão</option>
+                    <option value="indireta">Rescisão indireta</option>
+                    <option value="term_exp">Término do contrato de experiência</option>
+                    <option value="disp_exp">Dispensa antecipada do contrato de experiência</option>
+                    <option value="pedido_exp">Pedido de demissão antecipado (experiência)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="botoes-acao">
+            <button class="btn-consultar" onclick="calcular()">Consultar</button>
+            <button class="btn-imprimir" id="btnImprimir" onclick="window.print()">🖨️ Imprimir Termo (PDF)</button>
+        </div>
+
+        <!-- Área do Relatório / Termo de Impressão -->
+        <div id="termo-resultado">
+            <div class="termo-header">
+                <h1>Misielle Assessoria Contábil</h1>
+                <h2>Relatório de Cálculo de Rescisão e Projeção de Aviso</h2>
+                <hr>
+            </div>
+
+            <div class="termo-secao">
+                <h3>Dados do Colaborador e Desligamento</h3>
+                <div class="termo-linha"><strong>Colaborador(a):</strong> <span id="out_nome"></span></div>
+                <div class="termo-linha"><strong>Sindicato:</strong> <span id="out_sindicato"></span></div>
+                <div class="termo-linha"><strong>Data de Admissão:</strong> <span id="out_admissao"></span></div>
+                <div class="termo-linha"><strong>Data do Desligamento:</strong> <span id="out_rescisao"></span></div>
+                <div class="termo-linha"><strong>Motivo da Rescisão:</strong> <span id="out_motivo"></span></div>
+                <div class="termo-linha"><strong>Salário Base:</strong> <span id="out_salario"></span></div>
+            </div>
+
+            <div class="termo-secao">
+                <h3>Composição do Aviso Prévio</h3>
+                <div class="termo-linha"><strong>Dias Iniciais (Direito garantido):</strong> <span>30 dias</span></div>
+                <div class="termo-linha"><strong>Anos Completos Trabalhados:</strong> <span id="out_anos"></span></div>
+                <div class="termo-linha"><strong>Dias Adquiridos (3 dias/ano):</strong> <span id="out_dias_adq"></span></div>
+                <div class="termo-linha"><strong>Total Projetado:</strong> <span id="out_total_dias"></span></div>
+                <div class="termo-linha"><strong>Data de Referência/Projeção:</strong> <span id="out_data_projecao"></span></div>
+            </div>
+
+            <div class="termo-secao">
+                <h3>Parecer Final</h3>
+                <div class="texto-parecer" id="out_texto_final"></div>
+            </div>
+
+            <div class="termo-footer">
+                <p>_______________________________________________________</p>
+                <p><strong>Misielle Assessoria Contábil</strong></p>
+                <p>Documento gerado em: <span id="out_data_hoje"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcular() {
+            const nome = document.getElementById('nome').value;
+            const strAdmissao = document.getElementById('admissao').value;
+            const strRescisao = document.getElementById('rescisao').value;
+            const salario = parseFloat(document.getElementById('salario').value);
+            
+            const motivoSelect = document.getElementById('motivo');
+            const motivoValue = motivoSelect.value;
+            const motivoTexto = motivoSelect.options[motivoSelect.selectedIndex].text;
+            
+            const sindicato = document.querySelector('input[name="sindicato"]:checked').value;
+
+            if (!nome || !strAdmissao || !strRescisao || isNaN(salario) || !motivoValue) {
+                alert("Por favor, preencha todos os campos corretamente.");
+                return;
+            }
+
+            // Converter para datas locais
+            const admissao = new Date(strAdmissao + 'T00:00:00');
+            const rescisao = new Date(strRescisao + 'T00:00:00');
+
+            // Calcula anos completos
+            let anosCompletos = rescisao.getFullYear() - admissao.getFullYear();
+            if (rescisao.getMonth() < admissao.getMonth() || 
+               (rescisao.getMonth() === admissao.getMonth() && rescisao.getDate() < admissao.getDate())) {
+                anosCompletos--;
+            }
+            if (anosCompletos < 0) anosCompletos = 0;
+
+            const diasIniciais = 30;
+            const diasAdquiridos = anosCompletos * 3;
+            const totalDiasAviso = diasIniciais + diasAdquiridos;
+
+            // Calcula data de projeção
+            const dataProjecao = new Date(rescisao);
+            dataProjecao.setDate(dataProjecao.getDate() + totalDiasAviso);
+
+            // Datas limite para multa (01/08 e 31/07 do ano da rescisão)
+            const anoRescisao = rescisao.getFullYear();
+            const limite0108 = new Date(anoRescisao, 7, 1);  // Mês 7 = Agosto
+            const limite3107 = new Date(anoRescisao, 6, 31); // Mês 6 = Julho
+
+            let fazJuzAviso = true;
+            let multaDevida = false;
+            let motivoIsencao = ""; // Pode ser 'data' ou 'modalidade'
+
+            // Lógica
+            switch(motivoValue) {
+                case 'sem_justa':
+                case 'com_justa':
+                case 'indireta':
+                    fazJuzAviso = true;
+                    if (dataProjecao > limite0108) {
+                        multaDevida = true;
+                    } else {
+                        multaDevida = false;
+                        motivoIsencao = "data";
+                    }
+                    break;
+                case 'pedido':
+                    fazJuzAviso = true;
+                    multaDevida = false;
+                    motivoIsencao = "modalidade";
+                    break;
+                case 'term_exp':
+                case 'disp_exp':
+                    fazJuzAviso = false;
+                    if (rescisao > limite3107) {
+                        multaDevida = true;
+                    } else {
+                        multaDevida = false;
+                        motivoIsencao = "data";
+                    }
+                    break;
+                case 'pedido_exp':
+                    fazJuzAviso = false;
+                    multaDevida = false;
+                    motivoIsencao = "modalidade";
+                    break;
+            }
+
+            // Formatação
+            const formatoData = (data) => data.toLocaleDateString('pt-BR');
+            const formatoMoeda = (valor) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            // Ajuste solicitado: Se não fizer jus ao aviso (ex: contratos de experiência), exibe a própria data de desligamento
+            const dataTextoFinal = fazJuzAviso ? formatoData(dataProjecao) : formatoData(rescisao);
+            
+            // Construção dinâmica do texto da multa
+            let textoMultaFinal = "";
+            if (multaDevida) {
+                textoMultaFinal = `será devida uma multa de ${formatoMoeda(salario)}.`;
+            } else {
+                if (motivoIsencao === "data") {
+                    textoMultaFinal = `não será devida a multa pois acaba antes do prazo pré-dissídio.`;
+                } else if (motivoIsencao === "modalidade") {
+                    textoMultaFinal = `não será devida a multa pois o motivo da rescisão não faz jus.`;
+                }
+            }
+
+            // Preenchendo os dados no relatório
+            document.getElementById('out_nome').innerText = nome;
+            document.getElementById('out_sindicato').innerText = sindicato;
+            document.getElementById('out_admissao').innerText = formatoData(admissao);
+            document.getElementById('out_rescisao').innerText = formatoData(rescisao);
+            document.getElementById('out_motivo').innerText = motivoTexto;
+            document.getElementById('out_salario').innerText = formatoMoeda(salario);
+
+            document.getElementById('out_anos').innerText = anosCompletos + (anosCompletos === 1 ? " ano" : " anos");
+            document.getElementById('out_dias_adq').innerText = diasAdquiridos + " dias";
+            document.getElementById('out_total_dias').innerText = fazJuzAviso ? totalDiasAviso + " dias" : "0 dias (Não faz jus)";
+            document.getElementById('out_data_projecao').innerText = dataTextoFinal + (fazJuzAviso ? "" : " (Data de Desligamento)");
+
+            const textoFinal = `Para o colaborador(a) "${nome}" a projeção do aviso está prevista para "${dataTextoFinal}", sobretudo ${textoMultaFinal}`;
+            document.getElementById('out_texto_final').innerText = textoFinal;
+
+            document.getElementById('out_data_hoje').innerText = formatoData(new Date());
+
+            // Mostrar resultados e botão de impressão
+            document.getElementById('termo-resultado').style.display = 'block';
+            document.getElementById('btnImprimir').style.display = 'block';
+            
+            // Rolar suavemente para o resultado
+            document.getElementById('termo-resultado').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
